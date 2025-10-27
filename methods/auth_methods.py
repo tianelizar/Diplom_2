@@ -1,10 +1,12 @@
 import requests
+import allure
 from data import Url
 from generator import generate_user_data
 
 class AuthMethods:
 
-    @staticmethod # создание нового уникального пользователя
+    @allure.step('создание нового уникального пользователя')
+    @staticmethod
     def register_new_user(user_data=None):
         if user_data is None:
             user_data = generate_user_data()
@@ -12,13 +14,14 @@ class AuthMethods:
         
         return response, user_data
     
-      
-    @staticmethod # авторизация созданного пользователя
+    @allure.step('авторизация созданного пользователя')  
+    @staticmethod 
     def user_login(login_payload):
         response = requests.post(Url.BASE_URL+Url.LOGIN_URL, json=login_payload)
         return response
     
-    @staticmethod # удаление пользователя
+    @allure.step('удаление пользователя') 
+    @staticmethod 
     def delete_user(access_token):
         headers = {"Authorization": access_token}
         response = requests.delete(Url.BASE_URL + Url.USER_URL, headers=headers)
