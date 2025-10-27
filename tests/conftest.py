@@ -8,7 +8,8 @@ from methods.auth_methods import AuthMethods
 
 # удаление созданного в тесте пользователя
 @pytest.fixture
-def delete_user_fixture(): 
+def delete_user_fixture():
+    auth = AuthMethods() 
     tokens = []
 
     def register_token(token):
@@ -18,13 +19,14 @@ def delete_user_fixture():
 
     for token in tokens:
         with allure.step(f'Удаляем пользователя с токеном {token}'):
-            AuthMethods.delete_user(token)
+            auth.delete_user(token)
 
 # создание нового пользователя с последующим удалением
 @pytest.fixture
 def new_user_with_teardown():
+    auth = AuthMethods()
     with allure.step(f'Создаём нового пользователя через регистрацию'):
-        response, user_data = AuthMethods.register_new_user()
+        response, user_data = auth.register_new_user()
         response_json = response.json()
 
     login_payload = {
@@ -39,14 +41,15 @@ def new_user_with_teardown():
     }
 
     with allure.step(f'Удаляем пользователя с токеном {access_token}'):
-            AuthMethods.delete_user(access_token)
+            auth.delete_user(access_token)
 
 # создание и авторизация нового пользователя с последующим удалением
 @pytest.fixture
 def authorized_user():
-    _, user_data = AuthMethods.register_new_user()
+    auth = AuthMethods()
+    _, user_data = auth.register_new_user()
     login_payload = {"email": user_data["email"], "password": user_data["password"]}
-    auth_response = AuthMethods.user_login(login_payload)
+    auth_response = auth.user_login(login_payload)
     access_token = auth_response.json().get("accessToken")
     yield access_token
-    AuthMethods.delete_user(access_token)
+    auth.delete_user(access_token)

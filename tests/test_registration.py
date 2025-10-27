@@ -8,8 +8,9 @@ from generator import generate_user_data
 class TestUserRegistration:
     @allure.title('Успешное создание нового пользователя')
     def test_successful_user_creation(self, delete_user_fixture):
+        auth = AuthMethods()
         with allure.step('Создать пользователя и получить ответ'):
-            response, user_data = AuthMethods.register_new_user()
+            response, user_data = auth.register_new_user()
 
         with allure.step('Получить accessToken для удаления пользователя'):
             response_json = response.json()
@@ -27,11 +28,12 @@ class TestUserRegistration:
 
     @allure.title('Ошибка при попытке создать уже зарегистрированного пользователя')
     def test_existing_user_creation_error(self):
+        auth = AuthMethods()
         with allure.step('Создать пользователя и получить ответ'):
-            _, user_data = AuthMethods.register_new_user()
+            _, user_data = auth.register_new_user()
 
         with allure.step('Повторно создать пользователя с теми же данными'):
-            response, _ = AuthMethods.register_new_user(user_data)
+            response, _ = auth.register_new_user(user_data)
 
         with allure.step('Проверить ответ'):
             assert response.status_code == ExpectedResults.registration_forbidden, f"Код ответа не соответствует ожидаемому, получен {response.status_code}"
@@ -40,10 +42,11 @@ class TestUserRegistration:
     @pytest.mark.parametrize("missing_field", ["email", "password", "name"])
     @allure.title('Ошибка при отсутствии обязательного поля: {missing_field}')
     def test_missing_required_field(self, missing_field):
+        auth = AuthMethods()
         user_data = generate_user_data()
         user_data.pop(missing_field)  
 
-        response = AuthMethods.register_new_user(user_data)[0]  
+        response = auth.register_new_user(user_data)[0]  
 
         with allure.step("Проверить код ответа и тело с ошибкой"):
             assert response.status_code == ExpectedResults.registration_forbidden, f"Код ответа не соответствует ожидаемому, получен {response.status_code}"
